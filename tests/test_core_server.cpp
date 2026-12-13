@@ -1,4 +1,5 @@
 #include "test_common.hpp"
+#include <memory>
 
 void test_json() {
     const auto r = extensa::json::parse(
@@ -2162,7 +2163,8 @@ void test_p1_cpu_topology_physical_cores() {
             }
         };
 
-        CpuNvfp4Pool pool;
+        auto pool_storage = std::make_unique<CpuNvfp4Pool>();
+        auto& pool = *pool_storage;
         pool.init(0);
         EXTENSA_ASSERT(pool.num_threads() == live.default_threads);
         const uint32_t hw = std::max<uint32_t>(1u, std::thread::hardware_concurrency());
@@ -2272,7 +2274,11 @@ void test_p1_cpu_topology_physical_cores() {
             std::vector<float> out_v1(static_cast<size_t>(B) * H, 123.0f);
             std::vector<float> out_v2(static_cast<size_t>(B) * H, -456.0f);
 
-            CpuNvfp4Pool p1, p2;
+            auto p1_storage = std::make_unique<CpuNvfp4Pool>();
+            auto p2_storage = std::make_unique<CpuNvfp4Pool>();
+
+            auto& p1 = *p1_storage;
+            auto& p2 = *p2_storage;
             extensa::compat::set_env("EXTENSA_CPU_MOE_V2", "0");
             p1.init(threads);
             EXTENSA_ASSERT(!p1.moe_v2_enabled());
